@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-schema-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Run tests
+        run: ./gradlew test --no-daemon
+
+      - name: Verify core dependency boundary
+        run: bash scripts/verify-core-boundary.sh
+
+      - name: Generate deterministic schema fixtures
+        run: |
+          mkdir -p build/ci-schemas
+          ./gradlew :adapter-cli:run --no-daemon --args="ingest $GITHUB_WORKSPACE/adapter-ingest/src/test/resources/schema-gate/source --version fixture-source --pack-format 1 --output $GITHUB_WORKSPACE/build/ci-schemas/source.json"
+          ./gradlew :adapter-cli:run --no-daemon --args="ingest $GITHUB_WORKSPACE/adapter-ingest/src/test/resources/schema-gate/source --version fixture-source --pack-format 1 --output $GITHUB_WORKSPACE/build/ci-schemas/source-repeat.json"
+          ./gradlew :adapter-cli:run --no-daemon --args="ingest $GITHUB_WORKSPACE/adapter-ingest/src/test/resources/schema-gate/target --version fixture-target --pack-format 46 --output $GITHUB_WORKSPACE/build/ci-schemas/target.json"
+          ./gradlew :adapter-cli:run --no-daemon --args="ingest $GITHUB_WORKSPACE/adapter-ingest/src/test/resources/schema-gate/target --version fixture-target --pack-format 46 --output $GITHUB_WORKSPACE/build/ci-schemas/target-repeat.json"
+
+      - name: Verify schema reproducibility
+        run: |
+          cmp -- build/ci-schemas/source.json build/ci-schemas/source-repeat.json
+          cmp -- build/ci-schemas/target.json build/ci-schemas/target-repeat.json
+
+      - name: Block unclassified schema changes
+        run: bash scripts/verify-schema-publication.sh build/ci-schemas/source.json build/ci-schemas/target.json
+
+  fabric-target-server-gametests:
+    name: Fabric server GameTests (${{ matrix.minecraft }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.21.4'
+            java: '21'
+            project: fabric-targets/1.21.4
+          - minecraft: '26.2'
+            java: '25'
+            project: fabric-targets/26.2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: gradle
+
+      - name: Build target and run server GameTests
+        run: ./${{ matrix.project }}/gradlew -p ${{ matrix.project }} clean build --no-daemon
+
+  fabric-historical-target-builds:
+    name: Fabric historical target build (${{ matrix.minecraft }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '1.7.10'
+            project: fabric-targets/1.7.10
+          - minecraft: '1.8.9'
+            project: fabric-targets/1.8.9
+          - minecraft: '1.12.2'
+            project: fabric-targets/1.12.2
+          - minecraft: '1.14.4'
+            project: fabric-targets/1.14.4
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Build versioned historical mod
+        run: ./${{ matrix.project }}/gradlew -p ${{ matrix.project }} clean build --no-daemon

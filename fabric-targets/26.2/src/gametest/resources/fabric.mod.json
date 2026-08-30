@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "packport_26_2_test",
+  "version": "0.1.0",
+  "name": "Packport Fabric Target 26.2 GameTests",
+  "description": "Server and client GameTests for the Packport 26.2 target.",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.packport.fabric.target.v262.PackportRuntimeGameTest"
+    ],
+    "fabric-client-gametest": [
+      "com.packport.fabric.target.v262.PackportRuntimeClientGameTest"
+    ]
+  },
+  "depends": {
+    "packport_26_2": "*",
+    "fabric-api": "*"
+  }
+}

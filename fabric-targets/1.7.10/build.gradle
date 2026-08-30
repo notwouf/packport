@@ -1,0 +1,105 @@
+plugins {
+	id "fabric-loom" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+	id "maven-publish"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	// Minecraft 1.7.x needs the empty user-properties argument when launched
+	// through the development client. Keeping it in the target makes the
+	// launch contract explicit rather than relying on IDE configuration.
+	runs {
+		client {
+			programArgs "--userProperties", "{}"
+		}
+	}
+}
+
+legacyLooming {
+	// The Legacy Fabric 1.7.10 tuple uses generation-1 Legacy intermediaries.
+	// This is the default, but is kept explicit in the target for reproducibility.
+	intermediaryVersion = 1
+}
+
+repositories {
+	// Loom supplies the Minecraft, mappings, and Fabric repositories. This
+	// repository is needed for the Legacy Fabric API module.
+	maven {
+		name = "legacy-fabric"
+		url = "https://maven.legacyfabric.net/"
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings(legacy.yarn(project.minecraft_version, project.yarn_build))
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.legacy_fabric_api_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand version: project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = "UTF-8"
+	if (JavaVersion.current().isJava9Compatible()) {
+		options.release = 8
+	}
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.register("smokeCheck") {
+	dependsOn(tasks.named("remapJar"))
+	doLast {
+		File artifact = tasks.named("remapJar").get().archiveFile.get().asFile
+		FileTree contents = zipTree(artifact)
+		if (!contents.matching { include "fabric.mod.json" }.files) {
+			throw new GradleException("remapped artifact is missing fabric.mod.json: ${artifact}")
+		}
+		if (!contents.matching {
+			include "com/packport/fabric/target/v1710/PackportTargetMod.class"
+		}.files) {
+			throw new GradleException("remapped artifact is missing PackportTargetMod: ${artifact}")
+		}
+		Set<File> metadataFiles = contents.matching { include "fabric.mod.json" }.files
+		if (metadataFiles.size() != 1) {
+			throw new GradleException("expected exactly one fabric.mod.json, found ${metadataFiles.size()}")
+		}
+		String metadata = metadataFiles.iterator().next().getText("UTF-8")
+		for (String required : ["packport_1_7_10", "1.7.10", "0.19.3", "legacy-fabric-api"]) {
+			if (!metadata.contains(required)) {
+				throw new GradleException("fabric.mod.json is missing '${required}'")
+			}
+		}
+		logger.lifecycle("Legacy Fabric 1.7.10 smokeCheck passed: ${artifact.name}")
+	}
+}
+
+tasks.named("check") {
+	dependsOn(tasks.named("smokeCheck"))
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+}

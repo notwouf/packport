@@ -1,0 +1,67 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.version
+group = project.group
+
+base {
+	archivesName = 'packport-fabric-26.2'
+}
+
+loom {
+	mods {
+		'packport_26_2' {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// Compile the same loader-neutral Packport contract used by the 1.21.4
+// target. The target remains isolated as a Gradle project, but its smoke tests
+// cannot silently drift onto a second, incompatible runtime implementation.
+sourceSets {
+	main {
+		java.srcDir(file('../../adapter-runtime-common/src/main/java'))
+	}
+}
+
+repositories {
+	// Loom supplies the essential Minecraft and Fabric repositories.
+}
+
+dependencies {
+	// Keep the coordinates explicit and version-pinned in gradle.properties.
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'packport_26_2_test'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+processResources {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+
+	filesMatching('fabric.mod.json') {
+		expand version: modVersion
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

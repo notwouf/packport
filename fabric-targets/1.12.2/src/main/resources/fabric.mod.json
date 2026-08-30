@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "packport_1_12_2",
+  "version": "${version}",
+  "name": "Packport Legacy Fabric Target 1.12.2",
+  "description": "Version-pinned Packport Legacy Fabric smoke target for Minecraft 1.12.2.",
+  "authors": [
+    "Packport contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.packport.fabric.target.v1122.PackportTargetMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.12.2",
+    "java": ">=8"
+  }
+}

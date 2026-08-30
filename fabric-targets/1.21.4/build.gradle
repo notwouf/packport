@@ -1,0 +1,74 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = 'packport-fabric-1.21.4'
+}
+
+loom {
+	mods {
+		'packport_1_21_4' {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// This isolated target compiles the loader-neutral runtime sources directly.
+// It keeps the target independently runnable until the common runtime is
+// published as a versioned artifact, without changing that module's sources.
+sourceSets {
+	main {
+		java.srcDir(file('../../adapter-runtime-common/src/main/java'))
+	}
+}
+
+repositories {
+	// Minecraft, Loader, and Fabric API repositories are supplied by Loom.
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'packport_1_21_4_test'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+processResources {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+	filesMatching('fabric.mod.json') {
+		 expand version: modVersion
+	}
+}
+
+tasks.named('processGametestResources') {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+	filesMatching('fabric.mod.json') {
+		expand version: modVersion
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "packport_1_7_10",
+  "version": "${version}",
+  "name": "Packport Fabric Target 1.7.10",
+  "description": "Isolated Legacy Fabric target for Packport.",
+  "authors": [
+    "Packport contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.packport.fabric.target.v1710.PackportTargetMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "legacy-fabric-api": "*",
+    "minecraft": "1.7.10",
+    "java": ">=8"
+  }
+}

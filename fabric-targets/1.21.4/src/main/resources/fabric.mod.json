@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "packport_1_21_4",
+  "version": "${version}",
+  "name": "Packport Fabric Target 1.21.4",
+  "description": "Version-pinned Fabric runtime smoke target for Packport.",
+  "authors": [
+    "Packport contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.packport.fabric.target.v1214.PackportTargetMod"
+    ]
+  },
+  "mixins": [
+    "packport-1.21.4.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

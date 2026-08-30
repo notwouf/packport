@@ -1,6 +1,6 @@
 # Contributing
 
-The project is currently in the scoping and architecture phase. Before contributing code, please read the [requirements](docs/requirements.md), [architecture](docs/architecture.md), and [ADRs](docs/adr/README.md).
+The project is in active core implementation. Before contributing code, please read the [requirements](docs/requirements.md), [architecture](docs/architecture.md), and [ADRs](docs/adr/README.md), then check the roadmap status for the boundary you are changing.
 
 ## General Rules
 
@@ -26,6 +26,8 @@ When ingesting a new Minecraft release:
 4. Open an ADR or write a manual rule ONLY when a genuine semantic breaking change occurs.
 5. Add a test fixture and visual regression test.
 6. Preserve the provenance report.
+
+The reusable publication gate is `bash scripts/verify-schema-publication.sh <source-schema.json> <target-schema.json>`. It fails when `adapter-cli diff` reports an unclassified change.
 
 ## Adding a Manual Rule
 

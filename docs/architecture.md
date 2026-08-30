@@ -55,7 +55,11 @@ Offline build tooling that downloads or extracts raw Minecraft version artifacts
 
 ### `adapter-runtime-common`
 
-Common Minecraft-side abstractions: virtual resource pack implementation, resource reload lifecycle integration, screen access wrappers, render injection hooks, and user configuration UI. This layer contains no loader-specific mapping or API code.
+Common Minecraft-side abstractions: virtual resource pack implementation,
+resource reload lifecycle integration, pack presentation metadata, screen access
+wrappers, and render injection hooks. It contains no loader-specific mapping or
+API code and does not define a separate Packport configuration UI. The native
+Minecraft resource-pack list remains the presentation surface.
 
 ### `adapter-fabric`, `adapter-forge`, `adapter-neoforge`
 
@@ -106,9 +110,16 @@ Compares the pack graph against source and target version schemas to assemble ge
 
 Direct lookups remain lazy and zero-copy. Expensive operations output compiled assets to a cache keyed by inputs, version schemas, and configuration. Collisions, ambiguities, and information loss are recorded in the migration report.
 
-### 5. Runtime
+### 5. Runtime (target architecture)
 
-The virtual resource pack intercepts requests from the Minecraft `ResourceManager`. The ScreenLayout and Renderer adapters trigger only for historical behaviors that cannot be expressed via static modern pack files.
+Each version-specific binding exposes the virtual resource pack to the
+Minecraft `ResourceManager` and adapts the native pack-list presentation using
+immutable Packport metadata: source Minecraft version and an explicit
+adapted/target-compatible state. The 1.21.4 and 26.2 targets implement and
+GameTest this boundary; future targets must provide their own mapping-specific
+equivalent. The ScreenLayout and Renderer adapters trigger only for historical
+behaviors that cannot be expressed via static modern pack files. No separate
+Packport configuration screen is part of this boundary.
 
 ## Architectural Invariants
 
@@ -119,6 +130,10 @@ The virtual resource pack intercepts requests from the Minecraft `ResourceManage
 5. An unclassified semantic change in a supported schema is a blocking CI error.
 6. Generated artifacts must be 100% reproducible from their source inputs and provenance metadata.
 7. Manual rules must compensate for genuine conceptual rendering ruptures, not disguise simple file renames.
+8. Adapted packs may suppress the vanilla incompatible-pack marker only through
+   explicit compatibility metadata; ordinary packs retain the client default.
+9. The original/source Minecraft version is part of adapted-pack presentation
+   metadata and must be available to the native pack-list integration.
 
 ## Dependency Flow
 

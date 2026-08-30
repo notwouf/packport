@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "packport_1_8_9",
+  "version": "${version}",
+  "name": "Packport Legacy Fabric Target 1.8.9",
+  "description": "Version-pinned Packport Legacy Fabric smoke target for Minecraft 1.8.9.",
+  "authors": [
+    "Packport contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.packport.fabric.target.v189.PackportTargetMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.8.9",
+    "java": ">=8"
+  }
+}

@@ -1,0 +1,87 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.version
+group = project.group
+
+base {
+	archivesName = 'packport-fabric-1.14.4'
+}
+
+repositories {
+	// Loom supplies the Minecraft, Loader, and Fabric API repositories.
+}
+
+dependencies {
+	// These coordinates are intentionally pinned in gradle.properties.
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+	filesMatching('fabric.mod.json') {
+		expand version: modVersion
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 8
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+// The historical 1.14.4 API predates Fabric's modern GameTest integration.
+// These run tasks are deliberately self-terminating only for this target's
+// smoke commands; a normally installed mod never sets this property.
+tasks.named('runClient') {
+	systemProperty 'packport.smoke.autostop', 'true'
+	systemProperty 'packport.smoke.marker', file("$buildDir/smoke/client.ok").absolutePath
+}
+
+tasks.named('runServer') {
+	systemProperty 'packport.smoke.autostop', 'true'
+	systemProperty 'packport.smoke.marker', file("$buildDir/smoke/server.ok").absolutePath
+	doFirst {
+		def eula = file('run/eula.txt')
+		if (!eula.parentFile.isDirectory()) {
+			eula.parentFile.mkdirs()
+		}
+		eula.text = 'eula=true\n'
+	}
+}
+
+tasks.register('verifyClientSmoke') {
+	dependsOn 'runClient'
+	doLast {
+		def marker = file("$buildDir/smoke/client.ok")
+		if (!marker.isFile() || !marker.text.contains('status=PASS')) {
+			throw new GradleException("Client smoke marker is missing or failed: ${marker}")
+		}
+		logger.lifecycle("Packport 1.14.4 client smoke passed: ${marker}")
+	}
+}
+
+tasks.register('verifyServerSmoke') {
+	dependsOn 'runServer'
+	doLast {
+		def marker = file("$buildDir/smoke/server.ok")
+		if (!marker.isFile() || !marker.text.contains('status=PASS')) {
+			throw new GradleException("Server smoke marker is missing or failed: ${marker}")
+		}
+		logger.lifecycle("Packport 1.14.4 server smoke passed: ${marker}")
+	}
+}
+
+tasks.register('smoke') {
+	dependsOn 'verifyClientSmoke', 'verifyServerSmoke'
+}

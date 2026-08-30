@@ -115,4 +115,7 @@ OPTIFINE_SKY
 CUSTOM
 ```
 
-Categories operate on logical dependency graphs, not raw file globs. Selecting `ITEMS`, for instance, automatically includes required item textures, model files, item definitions, `.mcmeta` files, and mandatory atlas entries to maintain internal pack consistency.
+The intended policy is to operate on logical dependency graphs, not raw file
+globs. The current bootstrap planner already keeps basic item/block models and
+their mapped resources together; complete transitive closure across definitions,
+`.mcmeta` files, and atlas entries remains an explicit M3 integration task.

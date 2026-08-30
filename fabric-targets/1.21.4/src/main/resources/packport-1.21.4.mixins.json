@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.packport.fabric.target.v1214.mixin",
+  "client": [
+    "ClientPackSourceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "minecraftVersion": "1.7.10",
+  "kind": "RELEASE",
+  "packFormat": 1,
+  "provenance": {
+    "source": "m1-fixture-schema",
+    "artifactHashes": {}
+  },
+  "textureDirectories": {
+    "BLOCKS": "blocks",
+    "ITEMS": "items"
+  },
+  "resources": []
+}

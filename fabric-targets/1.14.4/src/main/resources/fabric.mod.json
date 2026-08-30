@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "packport_1_14_4",
+	"version": "${version}",
+	"name": "Packport Fabric Target 1.14.4",
+	"description": "Version-pinned Fabric smoke target for Packport on Minecraft 1.14.4.",
+	"authors": [
+		"Packport contributors"
+	],
+	"contact": {
+		"sources": "https://github.com/FabricMC/fabric-example-mod/tree/1.14.4"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.packport.fabric.target.v1144.PackportTargetMod"
+		],
+		"client": [
+			"com.packport.fabric.target.v1144.PackportClientSmoke"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.14.4",
+		"java": ">=8",
+		"fabric": "*"
+	}
+}
+

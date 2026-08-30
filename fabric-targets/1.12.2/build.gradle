@@ -1,0 +1,60 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'legacy-looming' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	// 1.12.2 is available through Legacy Fabric's launcher metadata.
+}
+
+legacyLooming {
+	// Keep the Legacy Fabric intermediary generation used by legacy.yarn().
+}
+
+repositories {
+	// Loom adds the essential Minecraft/loader repositories. The Legacy Fabric
+	// repository is declared in settings.gradle for the legacy API and mappings.
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings(legacy.yarn(project.minecraft_version, project.yarn_build))
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${project.fabric_version}"
+}
+
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') {
+		expand version: inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	if (JavaVersion.current().isJava9Compatible()) {
+		options.release = 8
+	}
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+// A Legacy Fabric release has no modern Fabric GameTest API. This is a real
+// client launch smoke: the mod validates its immutable runtime contract and
+// exits successfully only when -PpackportSmoke=true is supplied.
+tasks.named('runClient') {
+	if (gradle.startParameter.projectProperties['packportSmoke'] == 'true') {
+		systemProperty 'packport.smoke', 'true'
+	}
+}
